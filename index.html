@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f7d6e6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Life Planner for the Queen" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <title>Life Planner for the Queen</title>
+  <style>
+    :root {
+      --bg: #fff7fa;
+      --card: #ffffff;
+      --pink-soft: #fde8f1;
+      --pink: #e58cb4;
+      --pink-dark: #b85c87;
+      --gold: #c99b4e;
+      --text: #3d2834;
+      --muted: #8a6c7c;
+      --border: #f3d5e3;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #fff5f9 0%, #fcebf3 100%);
+      color: var(--text);
+      padding-bottom: 48px;
+    }
+    header {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(255, 247, 250, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 42px; height: 42px; border-radius: 12px; object-fit: cover; border: 1.5px solid var(--gold); }
+    .brand h1 { margin: 0; font-size: 16px; color: var(--pink-dark); }
+    .brand small { color: var(--muted); font-size: 11px; }
+    .pts-badge {
+      background: var(--pink-soft); border: 1px solid var(--border);
+      color: var(--pink-dark); padding: 6px 12px; border-radius: 999px;
+      font-weight: 700; font-size: 13px; white-space: nowrap;
+    }
+    nav {
+      display: flex; gap: 6px; overflow-x: auto; padding: 10px 14px;
+      scrollbar-width: none;
+    }
+    nav::-webkit-scrollbar { display: none; }
+    nav button {
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      padding: 8px 14px; border-radius: 999px; font-size: 13px; cursor: pointer;
+      white-space: nowrap; transition: 0.2s;
+    }
+    nav button.active { background: var(--pink); color: #fff; border-color: var(--pink); font-weight: 600; }
+    main { max-width: 720px; margin: 0 auto; padding: 6px 14px; }
+    section { display: none; }
+    section.active { display: block; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+      padding: 16px; margin-bottom: 14px; box-shadow: 0 6px 20px rgba(214, 140, 176, 0.08);
+    }
+    .card h2 { margin: 0 0 12px; font-size: 16px; color: var(--pink-dark); display: flex; align-items: center; justify-content: space-between; }
+    .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    input, textarea, select {
+      border: 1px solid var(--border); border-radius: 12px; padding: 9px 12px;
+      font-size: 14px; color: var(--text); background: #fffbfd; width: 100%;
+    }
+    button.btn {
+      background: var(--pink); color: #fff; border: none; border-radius: 12px;
+      padding: 9px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    button.btn.soft { background: var(--pink-soft); color: var(--pink-dark); }
+    button.btn.small { padding: 5px 10px; font-size: 12px; }
+    .task-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 10px; border-radius: 12px; background: #fff9fc; margin-bottom: 8px;
+      border: 1px solid #f8e3ed;
+    }
+    .task-item.done span { text-decoration: line-through; color: var(--muted); }
+    .water-wrap { display: flex; align-items: center; gap: 18px; }
+    .cup {
+      position: relative; width: 78px; height: 106px; border: 3px solid var(--pink);
+      border-top: none; border-radius: 0 0 22px 22px; overflow: hidden;
+      background: #fff8fb; flex-shrink: 0;
+    }
+    .water-fill {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 0%;
+      background: linear-gradient(180deg, #9ad8f5 0%, #58b8e8 100%);
+      transition: height 0.35s ease;
+    }
+    .counter-box {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #fff9fc; border: 1px solid #f8e3ed; border-radius: 14px;
+      padding: 10px 12px; margin-bottom: 8px;
+    }
+    .progress { height: 10px; background: var(--pink-soft); border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .progress > div { height: 100%; background: linear-gradient(90deg, var(--pink), var(--gold)); transition: width 0.3s; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(120px);
+      background: var(--pink-dark); color: #fff; padding: 12px 20px; border-radius: 999px;
+      font-size: 14px; font-weight: 600; box-shadow: 0 10px 25px rgba(184, 92, 135, 0.35);
+      transition: transform 0.35s ease; z-index: 50; text-align: center;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .adhkar-box { background: #fff9fc; border-radius: 12px; padding: 10px 12px; font-size: 13px; line-height: 1.7; margin-top: 8px; display: none; }
+    .adhkar-box.open { display: block; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="icon.png" alt="Queen Icon" onerror="this.style.display='none'" />
+      <div>
+        <h1>Life Planner for the Queen</h1>
+        <small id="todayLabel"></small>
+      </div>
+    </div>
+    <div class="pts-badge">✨ <span id="pointsVal">0</span> نقطة</div>
+  </header>
+
+  <nav id="tabs">
+    <button class="active" data-tab="today">اليوم</button>
+    <button data-tab="worship">العبادة والأذكار</button>
+    <button data-tab="study">الدراسة</button>
+    <button data-tab="goals">الأهداف والمكافآت</button>
+    <button data-tab="review">المراجعة</button>
+  </nav>
+
+  <main>
+    <!-- اليوم -->
+    <section id="today" class="active">
+      <div class="card">
+        <h2>إنجازات اليوم 🌸</h2>
+        <div class="row" style="margin-bottom:10px">
+          <input id="taskInput" placeholder="أضيفي إنجازاً لليوم..." />
+          <button class="btn" onclick="addTask()">إضافة</button>
+        </div>
+        <div id="tasksList"></div>
+      </div>
+
+      <div class="card">
+        <h2>كوب الماء اليومي 💧</h2>
+        <div class="water-wrap">
+          <div class="cup"><div class="water-fill" id="waterFill"></div></div>
+          <div style="flex:1">
+            <p style="margin:0 0 8px; font-size:15px; font-weight:600">
+              شربتِ <span id="waterCount">0</span> / 8 أكواب
+            </p>
+            <div class="row">
+              <button class="btn small" onclick="changeWater(1)">+ كوب</button>
+              <button class="btn soft small" onclick="changeWater(-1)">- كوب</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- العبادة والأذكار -->
+    <section id="worship">
+      <div class="card">
+        <h2>الصلوات والصلاة الإبراهيمية (10 مرات بعد كل صلاة) 🕌</h2>
+        <div id="prayersList"></div>
+      </div>
+
+      <div class="card">
+        <h2>الاستغفار اليومي (100 مرة) 🤍</h2>
+        <div class="counter-box">
+          <div>
+            <strong><span id="istighfarCount">0</span> / 100</strong>
+            <div class="progress" style="width:180px"><div id="istighfarBar"></div></div>
+          </div>
+          <div class="row">
+            <button class="btn small" onclick="addIstighfar(1)">+1</button>
+            <button class="btn soft small" onclick="addIstighfar(10)">+10</button>
+            <button class="btn soft small" onclick="resetIstighfar()">تصفير</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>أذكار الصباح والمساء ☀️🌙</h2>
+        <div class="grid-2">
+          <div>
+            <button class="btn soft" style="width:100%" onclick="toggleAdhkar('morning')">أذكار الصباح</button>
+            <div id="morning" class="adhkar-box">أصبحنا وأصبح الملك لله، اللهم بك أصبحنا وبك أمسينا، سيد الاستغفار، آية الكرسي.</div>
+          </div>
+          <div>
+            <button class="btn soft" style="width:100%" onclick="toggleAdhkar('evening')">أذكار المساء</button>
+            <div id="evening" class="adhkar-box">أمسينا وأمسى الملك لله، أعوذ بكلمات الله التامات من شر ما خلق، المعوذات ثلاثاً.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- الدراسة -->
+    <section id="study">
+      <div class="card">
+        <h2>ساعات الدراسة اليوم 📚</h2>
+        <div class="counter-box">
+          <div><strong id="studyHours">0</strong> ساعة اليوم</div>
+          <div class="row">
+            <button class="btn small" onclick="changeHours(0.5)">+0.5</button>
+            <button class="btn soft small" onclick="changeHours(-0.5)">-0.5</button>
+            <button class="btn soft small" id="timerBtn" onclick="toggleTimer()">ابدئي مؤقت</button>
+          </div>
+        </div>
+        <small id="timerDisplay" style="color:var(--muted)">المؤقت: 00:00</small>
+      </div>
+
+      <div class="card">
+        <h2>المواد الدراسية (8 مواد) وعدد الشيتات ✍️</h2>
+        <div id="subjectsList"></div>
+      </div>
+    </section>
+
+    <!-- الأهداف والمكافآت -->
+    <section id="goals">
+      <div class="card">
+        <h2>أهدافي 🎯</h2>
+        <div id="goalsList"></div>
+      </div>
+
+      <div class="card">
+        <h2>متجر المكافآت 🎁</h2>
+        <div id="rewardsList"></div>
+      </div>
+    </section>
+
+    <!-- المراجعة -->
+    <section id="review">
+      <div class="card">
+        <h2>المراجعة الأسبوعية 📅</h2>
+        <textarea id="weeklyNote" rows="3" placeholder="شن أبرز إنجاز هذا الأسبوع وشن نطوّر الأسبوع الجاي؟" oninput="saveState()"></textarea>
+      </div>
+      <div class="card">
+        <h2>المراجعة الشهرية 🌷</h2>
+        <textarea id="monthlyNote" rows="3" placeholder="تقييمي للشهر، العادات اللي ثبتت، والخطوة الجاية..." oninput="saveState()"></textarea>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">🎉 إنجاز رائع! +5 نقاط</div>
+
+  <script>
+    const STORAGE_KEY = "queen_planner_v1";
+    const defaultState = {
+      points: 0,
+      water: 0,
+      istighfar: 0,
+      studyHours: 0,
+      tasks: [
+        { id: 1, text: "أفطر على تمر صباحاً", done: false }
+      ],
+      prayers: ["الفجر", "الظهر", "العصر", "المغرب", "العشاء"].map(name => ({
+        name, prayed: false, ibrahimiyah: 0
+      })),
+      subjects: Array.from({ length: 8 }, (_, i) => ({
+        name: `مادة ${i + 1}`, sheets: 0
+      })),
+      goals: [
+        { title: "إتمام مراجعة المواد والشيتات", progress: 25 },
+        { title: "الالتزام بالعبادة والأذكار يومياً", progress: 40 },
+        { title: "الاستمرارية في اللغات والروتين الصحي", progress: 30 }
+      ],
+      rewards: [
+        { title: "مشروبك المفضل أو كافيه هادئ", cost: 30 },
+        { title: "ساعة راحة بلا أي التزامات", cost: 50 },
+        { title: "هدية صغيرة لنفسك من متجرك", cost: 100 }
+      ],
+      weeklyNote: "",
+      monthlyNote: ""
+    };
+
+    let state = loadState();
+    let timerInterval = null;
+    let secondsElapsed = 0;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...defaultState, ...JSON.parse(raw) } : structuredClone(defaultState);
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      state.weeklyNote = document.getElementById("weeklyNote").value;
+      state.monthlyNote = document.getElementById("monthlyNote").value;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderHeader();
+    }
+
+    function celebrate(msg = "🎉 أحسنتِ يا ملكة! +5 نقاط", pts = 5) {
+      state.points += pts;
+      saveState();
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function renderHeader() {
+      document.getElementById("pointsVal").textContent = state.points;
+      document.getElementById("todayLabel").textContent = new Date().toLocaleDateString("ar-LY", {
+        weekday: "long", day: "numeric", month: "long"
+      });
+    }
+
+    function renderTasks() {
+      const el = document.getElementById("tasksList");
+      el.innerHTML = "";
+      state.tasks.forEach(t => {
+        const div = document.createElement("div");
+        div.className = "task-item" + (t.done ? " done" : "");
+        div.innerHTML = `
+          <label class="row" style="flex:1; cursor:pointer">
+            <input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTask(${t.id})" style="width:auto" />
+            <span>${t.text}</span>
+          </label>
+          <button class="btn soft small" onclick="deleteTask(${t.id})">✕</button>
+        `;
+        el.appendChild(div);
+      });
+    }
+
+    function addTask() {
+      const input = document.getElementById("taskInput");
+      const text = input.value.trim();
+      if (!text) return;
+      state.tasks.unshift({ id: Date.now(), text, done: false });
+      input.value = "";
+      saveState();
+      renderTasks();
+    }
+
+    function toggleTask(id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (!t) return;
+      t.done = !t.done;
+      renderTasks();
+      if (t.done) celebrate("🌸 إنجاز رائع! +5 نقاط", 5);
+      else saveState();
+    }
+
+    function deleteTask(id) {
+      state.tasks = state.tasks.filter(x => x.id !== id);
+      saveState();
+      renderTasks();
+    }
+
+    function renderWater() {
+      document.getElementById("waterCount").textContent = state.water;
+      document.getElementById("waterFill").style.height = Math.min(100, (state.water / 8) * 100) + "%";
+    }
+
+    function changeWater(d) {
+      const next = Math.max(0, Math.min(8, state.water + d));
+      const gained = next > state.water;
+      state.water = next;
+      renderWater();
+      if (gained) celebrate("💧 برافو! +2 نقاط", 2);
+      else saveState();
+    }
+
+    function renderPrayers() {
+      const el = document.getElementById("prayersList");
+      el.innerHTML = "";
+      state.prayers.forEach((p, i) => {
+        const div = document.createElement("div");
+        div.className = "counter-box";
+        div.innerHTML = `
+          <label class="row" style="cursor:pointer">
+            <input type="checkbox" ${p.prayed ? "checked" : ""} onchange="togglePrayer(${i})" style="width:auto" />
+            <strong>${p.name}</strong>
+          </label>
+          <div class="row">
+            <span style="font-size:13px">الإبراهيمية: ${p.ibrahimiyah}/10</span>
+            <button class="btn small" onclick="addIbrahimiyah(${i})">+1</button>
+          </div>
+        `;
+        el.appendChild(div);
+      });
+    }
+
+    function togglePrayer(i) {
+      state.prayers[i].prayed = !state.prayers[i].prayed;
+      renderPrayers();
+      if (state.prayers[i].prayed) celebrate("🕌 تقبل الله! +5 نقاط", 5);
+      else saveState();
+    }
+
+    function addIbrahimiyah(i) {
+      if (state.prayers[i].ibrahimiyah < 10) {
+        state.prayers[i].ibrahimiyah++;
+        renderPrayers();
+        if (state.prayers[i].ibrahimiyah === 10) celebrate("✨ أتممتِ 10 مرات! +5 نقاط", 5);
+        else saveState();
+      }
+    }
+
+    function renderIstighfar() {
+      document.getElementById("istighfarCount").textContent = state.istighfar;
+      document.getElementById("istighfarBar").style.width = Math.min(100, state.istighfar) + "%";
+    }
+
+    function addIstighfar(n) {
+      const prev = state.istighfar;
+      state.istighfar = Math.min(100, state.istighfar + n);
+      renderIstighfar();
+      if (prev < 100 && state.istighfar === 100) celebrate("🤍 أتممتِ 100 استغفار! +15 نقطة", 15);
+      else saveState();
+    }
+
+    function resetIstighfar() {
+      state.istighfar = 0;
+      saveState();
+      renderIstighfar();
+    }
+
+    function toggleAdhkar(id) {
+      document.getElementById(id).classList.toggle("open");
+    }
+
+    function renderStudy() {
+      document.getElementById("studyHours").textContent = state.studyHours;
+      const el = document.getElementById("subjectsList");
+      el.innerHTML = "";
+      state.subjects.forEach((s, i) => {
+        const div = document.createElement("div");
+        div.className = "counter-box";
+        div.innerHTML = `
+          <input value="${s.name}" onchange="renameSubject(${i}, this.value)" style="max-width:190px; padding:6px 10px" />
+          <div class="row">
+            <span style="font-size:13px">شيتات: <strong>${s.sheets}</strong></span>
+            <button class="btn small" onclick="changeSheets(${i}, 1)">+1</button>
+            <button class="btn soft small" onclick="changeSheets(${i}, -1)">-1</button>
+          </div>
+        `;
+        el.appendChild(div);
+      });
+    }
+
+    function changeHours(d) {
+      state.studyHours = Math.max(0, +(state.studyHours + d).toFixed(1));
+      renderStudy();
+      if (d > 0) celebrate("📚 ممتاز! +5 نقاط", 5);
+      else saveState();
+    }
+
+    function renameSubject(i, val) {
+      state.subjects[i].name = val.trim() || `مادة ${i + 1}`;
+      saveState();
+    }
+
+    function changeSheets(i, d) {
+      state.subjects[i].sheets = Math.max(0, state.subjects[i].sheets + d);
+      renderStudy();
+      if (d > 0) celebrate("✍️ شيت جديد تم! +5 نقاط", 5);
+      else saveState();
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById("timerBtn");
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = "ابدئي مؤقت";
+      } else {
+        btn.textContent = "إيقاف";
+        timerInterval = setInterval(() => {
+          secondsElapsed++;
+          const m = String(Math.floor(secondsElapsed / 60)).padStart(2, "0");
+          const s = String(secondsElapsed % 60).padStart(2, "0");
+          document.getElementById("timerDisplay").textContent = `المؤقت: ${m}:${s}`;
+        }, 1000);
+      }
+    }
+
+    function renderGoalsAndRewards() {
+      const gEl = document.getElementById("goalsList");
+      gEl.innerHTML = "";
+      state.goals.forEach((g, i) => {
+        const div = document.createElement("div");
+        div.className = "task-item";
+        div.style.flexDirection = "column";
+        div.style.alignItems = "stretch";
+        div.innerHTML = `
+          <div class="row" style="justify-content:space-between">
+            <strong>${g.title}</strong>
+            <span>${g.progress}%</span>
+          </div>
+          <div class="progress"><div style="width:${g.progress}%"></div></div>
+          <div class="row" style="margin-top:8px">
+            <button class="btn small" onclick="updateGoal(${i}, 10)">+10%</button>
+            <button class="btn soft small" onclick="updateGoal(${i}, -10)">-10%</button>
+          </div>
+        `;
+        gEl.appendChild(div);
+      });
+
+      const rEl = document.getElementById("rewardsList");
+      rEl.innerHTML = "";
+      state.rewards.forEach((r, i) => {
+        const div = document.createElement("div");
+        div.className = "counter-box";
+        div.innerHTML = `
+          <div><strong>${r.title}</strong><br><small style="color:var(--muted)">${r.cost} نقطة</small></div>
+          <button class="btn small" onclick="redeem(${i})">استبدال</button>
+        `;
+        rEl.appendChild(div);
+      });
+    }
+
+    function updateGoal(i, d) {
+      state.goals[i].progress = Math.max(0, Math.min(100, state.goals[i].progress + d));
+      saveState();
+      renderGoalsAndRewards();
+    }
+
+    function redeem(i) {
+      const r = state.rewards[i];
+      if (state.points < r.cost) {
+        celebr(`تحتاجي ${r.cost - state.points} نقطة إضافية ✨`, 0);
+        return;
+      }
+      state.points -= r.cost;
+      saveState();
+      celebr(`🎁 مبروك! استبدلتِ: ${r.title}`, 0);
+    }
+
+    document.querySelectorAll("#tabs button").forEach(btn => {
+      btn.addEve
